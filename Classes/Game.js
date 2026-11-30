@@ -4,6 +4,8 @@
 
 import { Player } from './Player.js';
 import { TemporaryBackground } from './TemporaryBackground.js';
+import { NPCManager } from './NPCs/NPCManager.js';
+import { NPC } from './NPCs/NPC.js';
 
 export class Game {
     static paused = false;
@@ -11,7 +13,7 @@ export class Game {
     static keyTracker = {
         "up": false, "down": false, "left": false, "right": false,
         "cameraUp": false, "cameraDown": false, "cameraLeft": false, "cameraRight": false,
-        "c": false
+        "c": false, "i": false
     }
     static freeCameraStatusText = document.getElementById('freeCameraStatus-Text');
 
@@ -19,6 +21,7 @@ export class Game {
         this.canvas = document.getElementById('game');
         this.ctx = this.canvas.getContext('2d');
         this.player = new Player(this.canvas);
+        this.npcManager = new NPCManager(this.canvas);
         this.entities = {
             "player": this.player,
             "backgrounds": [
@@ -26,7 +29,12 @@ export class Game {
                 new TemporaryBackground(this.canvas, "red", -160, 160),
                 new TemporaryBackground(this.canvas, "yellow", 160, -160),
                 new TemporaryBackground(this.canvas, "purple", 160, 160)
-            ]
+            ],
+            "npcs": {
+                "civilian": this.npcManager.npcs["civilian"],
+                "streetCriminal": this.npcManager.npcs["streetCriminal"],
+                "police": this.npcManager.npcs["police"]
+            }
         };
     }
     keyTrackerUpdate() {
@@ -91,10 +99,25 @@ export class Game {
                     Game.keyTracker["c"] = false;
                     Player.freeCameraPress = false;
                     break;
+                case "N":
+                    console.log(this.player.currentPos, Player.collisionDetected);
+                    console.log(Player.cameraPosition);
+                    // for (const civilian in this.npcManager.npcs.civilian) {
+                    //     // Log the position of each civilian and include its index
+                    //     console.log(`Civilian ${civilian} position:`, this.npcManager.npcs.civilian[civilian].currentPos);
+                    // }
+                    // for (const streetCriminal in this.npcManager.npcs.streetCriminal) {
+                    //     // Log the position of each street criminal and include its index
+                    //     console.log(`Street Criminal ${streetCriminal} position:`, this.npcManager.npcs.streetCriminal[streetCriminal].currentPos);
+                    // }
+                    break;
+                case "I":
+                    Game.keyTracker["i"] = true;
+                    break;
             }
         });
     }
-    // Method to see if any of the movement keys are currently pressed
+    // Method to see if any of the player movement keys are currently pressed
     static movementKeyPressed() {
         if (Game.keyTracker["up"] || Game.keyTracker["down"] || Game.keyTracker["left"] || Game.keyTracker["right"]) {
             return {pressed: true, direction: Game.keyTracker["up"] ? "up" : Game.keyTracker["down"] ? "down" : Game.keyTracker["left"] ? "left" : "right"};
@@ -136,9 +159,20 @@ export class Game {
         }
     }
     updateEntities() {
-        this.entities.backgrounds.forEach((background, index) => {
+        this.entities.backgrounds.forEach((background) => {
             background.update();
         });
+        this.npcManager.npcs["civilian"].forEach((civilian) => {
+            civilian.update();
+        });
+        // this.npcManager.npcs["streetCriminal"].forEach((streetCriminal) => {
+        //     streetCriminal.update();
+        // });
+        // this.npcManager.npcs["police"].forEach((police) => {
+        //     police.update();
+        // });
+        // "i" is a one-frame action: every NPC has had a chance to use it, so discard it
+        Game.keyTracker["i"] = false;
         this.entities.player.update();
     }
 }

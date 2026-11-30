@@ -17,21 +17,40 @@
   background-color: black;
   image-rendering: pixelated;
 }
-#freeCameraStatus {
+#freeCameraStatus, #playerDirectionStatus, #playerPositionStatus {
   position: absolute;
+  display: flex;
   transform-origin: top left;
   background-color: white;
   border: 1px solid black;
   margin: 0;
   font-family: Arial, sans-serif;
-  overflow: hidden;
-  text-wrap: nowrap;
+  white-space: nowrap;
   min-height: min-content;
-  min-width: min-content;
+  min-width: max-content;
   justify-content: center;
+  align-items: center;
 }
-#freeCameraStatus-Text {
+#freeCameraStatus-Text, #playerDirectionStatus-Text, #playerPositionStatus-Text {
   position: relative;
-  font-size: 16px;
+  font-size: 12px;
+  margin: 0;
+}
+
+#playerInteractionBox {
+  position: absolute;
+  display: none;
+  transform-origin: top left;
+  background-color: white;
+  border-style: double;
+  border-width: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+#playerInteractionBox-Text {
+  position: relative;
   margin: 0;
 }

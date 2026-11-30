@@ -1,5 +1,6 @@
 import { Game } from "./Game.js";
 import { game } from "../index.js";
+import { NPC } from "./NPCs/NPC.js";
 
 export class Player {
     // A camera position is necessary to adjust the view based on the player's movement
@@ -15,14 +16,21 @@ export class Player {
 
     static speed = 1;
     static direction = "none";
+    static collisionDetected = false;
+    static collisionDetectedDirection = "none";
     constructor(canvas) {
         this.canvas = canvas;
         this.ctx = canvas.getContext("2d");
+        this.playerDirectionStatus = document.getElementById("playerDirectionStatus-Text");
+        this.playerPositionStatus = document.getElementById("playerPositionStatus-Text");
         this.width = 32;
         this.height = 32;
-        this.iniPos = {x: 0, y: 0};
+        this.iniPos = {x: 64, y: 128};
         this.currentPos = {x: this.iniPos.x, y: this.iniPos.y};
         this.color = "blue";
+        this.facingDirection = "down";
+        this.initializePlayerPositionStatus = false;
+        this.interacting = false;
     }
     draw() {
         this.ctx.fillStyle = this.color;
@@ -34,7 +42,13 @@ export class Player {
         }
     }
     update() {
+        if (!this.initializePlayerPositionStatus) {
+            this.playerPositionStatus.textContent = `Position: (${this.currentPos.x}, ${this.currentPos.y})`;
+            this.initializePlayerPositionStatus = true;
+        }
         this.draw();
+
+        // console.log(Game.keyTracker["i"]);
 
         if (Game.movementKeyPressed().pressed) {
             this.move(Game.movementKeyPressed().direction);
@@ -54,25 +68,39 @@ export class Player {
 
         this.cameraFollow();
     }
-    static getPlayerPosition() {
-        return Player.currentPos;
+    updateFacingDirection(direction) {
+        if (this.facingDirection !== direction) {
+            this.facingDirection = direction;
+            this.playerDirectionStatus.textContent = direction.charAt(0).toUpperCase() + direction.slice(1);
+        }
     }
-    move(direction) {
-        Player.direction = direction;
+    updatePlayerPosition(direction) {
+        if (Player.collisionDetectedDirection === direction) {
+                return;
+        }
         switch(direction) {
             case "up":
+                this.updateFacingDirection("up");
                 this.currentPos.y -= Player.speed;
                 break;
             case "down":
+                this.updateFacingDirection("down");
                 this.currentPos.y += Player.speed;
                 break;
             case "left":
+                this.updateFacingDirection("left");
                 this.currentPos.x -= Player.speed;
                 break;
             case "right":
+                this.updateFacingDirection("right");
                 this.currentPos.x += Player.speed;
                 break;
         }
+        this.playerPositionStatus.textContent = `Position: (${this.currentPos.x}, ${this.currentPos.y})`;
+    }
+    move(direction) {
+        Player.direction = direction;
+        this.updatePlayerPosition(direction);
     }
     static moveCamera(direction) {
         Player.cameraDirection = direction;
@@ -88,33 +116,6 @@ export class Player {
                 break;
             case "cameraRight":
                 Player.freeCameraPosition.x += Player.cameraSpeed;
-                break;
-        }
-    }
-    static moveOppositeOfPlayer(entity) {
-        const playerDirection = Player.getPlayerDirection();
-        switch(playerDirection) {
-            case "none":
-                break;
-            case "up":
-                if (!Player.freeCamera) {
-                    entity.currentPos.y += Player.speed;
-                }
-                break;
-            case "down":
-                if (!Player.freeCamera) {
-                    entity.currentPos.y -= Player.speed;
-                }
-                break;
-            case "left":
-                if (!Player.freeCamera) {
-                    entity.currentPos.x += Player.speed;
-                }
-                break;
-            case "right":
-                if (!Player.freeCamera) {
-                    entity.currentPos.x -= Player.speed;
-                }
                 break;
         }
     }

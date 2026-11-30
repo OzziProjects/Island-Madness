@@ -21,7 +21,7 @@ export class TemporaryBackground {
     update() {
         this.draw();
         if (!Player.freeCamera) {
-            // Player.moveOppositeOfPlayer(this);
+            
         }
         else {
 
